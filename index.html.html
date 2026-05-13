@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Banco de Contenido v2 · davidrubiomkt</title>
+
+<style>
+:root {
+  --orange: #c94a1e;
+  --orange-light: #fdf0ec;
+  --orange-border: #f5c9b8;
+  --dark: #111;
+  --mid: #444;
+  --muted: #888;
+  --muted2: #bbb;
+  --bg: #ffffff;
+  --bg2: #f8f7f5;
+  --border: #e8e4de;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--dark);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  min-height: 100vh;
+  padding-bottom: 100px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.tb-handle { font-family: 'Courier New', Courier, monospace; font-size: 9px; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; }
+.tb-title { font-family: Impact, 'Arial Black', 'Arial Bold', Arial, sans-serif; letter-spacing: 0.04em; font-size: 20px; letter-spacing: 0.05em; color: var(--dark); line-height: 1; }
+.tb-title span { color: var(--orange); }
+.tb-badge { background: var(--orange); color: #fff; font-family: 'Courier New', Courier, monospace; font-size: 9px; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 20px; }
+
+.hero {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.hero-label { font-family: 'Courier New', Courier, monospace; font-size: 9px; letter-spacing: 0.16em; color: var(--orange); text-transform: uppercase; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.hero-label::before { content:''; width:16px; height:1px; background:var(--orange); }
+.hero-headline { font-family: Impact, 'Arial Black', 'Arial Bold', Arial, sans-serif; letter-spacing: 0.04em; font-size: 38px; line-height: 0.92; letter-spacing: 0.01em; color: var(--dark); margin-bottom: 12px; }
+.hero-headline span { color: var(--orange); }
+.hero-sub { font-size: 13px; color: var(--mid); line-height: 1.65; font-weight: 300; }
+.hero-sub b { color: var(--dark); font-weight: 500; }
+
+.how {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px;
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.how-icon { font-size: 16px; flex-shrink: 0; margin-top: 2px; }
+.how-text { font-size: 12px; color: var(--mid); line-height: 1.65; font-weight: 300; }
+.how-text b { color: var(--dark); font-weight: 500; }
+
+/* TABS */
+.tabs-wrap {
+  position: sticky; top: 57px; z-index: 99;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.main-tabs {
+  display: grid; grid-template-columns: 1fr 1fr;
+}
+.main-tab {
+  padding: 12px 8px;
+  text-align: center;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 10px; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--muted);
+  border-bottom: 2px solid transparent;
+  cursor: pointer; transition: all 0.2s;
+  border-right: 1px solid var(--border);
+}
+.main-tab:last-child { border-right: none; }
+.main-tab.active { color: var(--dark); border-bottom-color: var(--orange); background: var(--orange-light); }
+
+.filter-bar {
+  padding: 10px 20px;
+  display: flex; gap: 8px; overflow-x: auto;
+  scrollbar-width: none; border-top: 1px solid var(--border);
+}
+.filter-bar::-webkit-scrollbar { display: none; }
+.filter-btn {
+  flex-shrink: 0; padding: 5px 12px; border-radius: 20px;
+  border: 1px solid var(--border); background: var(--bg);
+  font-family: 'Courier New', Courier, monospace; font-size: 9px;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+  cursor: pointer; transition: all 0.15s; white-space: nowrap;
+}
+.filter-btn.active { background: var(--dark); color: #fff; border-color: var(--dark); }
+.filter-btn.active-o { background: var(--orange); color: #fff; border-color: var(--orange); }
+
+/* PANELS */
+.panel { display: none; padding: 20px 20px 0; }
+.panel.visible { display: block; }
+
+.section-label {
+  font-family: 'Courier New', Courier, monospace; font-size: 9px;
+  letter-spacing: 0.16em; color: var(--muted);
+  text-transform: uppercase; margin-bottom: 14px;
+  display: flex; align-items: center; gap: 10px;
+}
+.section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+
+/* APERTURA CARD */
+.ap-card {
+  border: 1px solid var(--border); border-radius: 14px;
+  margin-bottom: 10px; overflow: hidden; background: var(--bg);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.ap-card.open { border-color: var(--orange-border); box-shadow: 0 2px 16px rgba(201,74,30,0.08); }
+
+.ap-header {
+  padding: 14px 16px; cursor: pointer;
+  display: flex; align-items: flex-start; gap: 12px;
+}
+.ap-num {
+  font-family: Impact, 'Arial Black', 'Arial Bold', Arial, sans-serif; letter-spacing: 0.04em; font-size: 30px;
+  color: var(--muted2); line-height: 0.9; flex-shrink: 0;
+  transition: color 0.2s;
+}
+.ap-card.open .ap-num { color: var(--orange); }
+.ap-meta { flex: 1; }
+.ap-tag { font-family: 'Courier New', Courier, monospace; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+.ap-text { font-size: 14px; font-weight: 500; color: var(--dark); line-height: 1.4; }
+.ap-arrow { color: var(--muted2); font-size: 16px; flex-shrink: 0; margin-top: 4px; transition: transform 0.2s, color 0.2s; }
+.ap-card.open .ap-arrow { transform: rotate(180deg); color: var(--orange); }
+
+.continuaciones { display: none; border-top: 1px solid var(--border); }
+.ap-card.open .continuaciones { display: block; }
+.cont-label { padding: 10px 16px 6px; font-family: 'Courier New', Courier, monospace; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--orange); }
+
+.cont-item {
+  padding: 14px 16px; border-top: 1px solid var(--border);
+  cursor: pointer; transition: background 0.15s;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.cont-item:active { background: var(--orange-light); }
+.cont-item.selected { background: var(--orange-light); border-left: 3px solid var(--orange); }
+
+.cont-top { display: flex; gap: 10px; align-items: flex-start; }
+.cont-tema {
+  flex-shrink: 0; font-family: 'Courier New', Courier, monospace;
+  font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 10px; margin-top: 2px; white-space: nowrap;
+}
+.tema-rutina { background: #FAEEDA; color: #BA7517; }
+.tema-ia { background: #E6F1FB; color: #185FA5; }
+.tema-dcd { background: #EEEDFE; color: #534AB7; }
+.tema-caso { background: #E1F5EE; color: #0F6E56; }
+.tema-fallo { background: #FCEBEB; color: #A32D2D; }
+.tema-libro { background: #f2f0ed; color: #5F5E5A; }
+
+.cont-titulo { font-size: 13px; font-weight: 500; color: var(--dark); line-height: 1.3; }
+.cont-guion { font-size: 12px; color: var(--mid); line-height: 1.7; font-weight: 300; }
+.cont-guion em { color: var(--orange); font-style: italic; }
+.cont-guion b { font-weight: 500; color: var(--dark); }
+
+/* CIERRE dentro del guion */
+.cont-cierre {
+  margin-top: 6px;
+  padding: 8px 10px;
+  background: var(--dark);
+  border-radius: 8px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 11px; color: rgba(255,255,255,0.85);
+  line-height: 1.6;
+}
+.cont-cierre span { color: var(--orange); font-weight: 500; }
+
+/* CIERRES PANEL */
+.cierre-card {
+  border: 1px solid var(--border); border-radius: 14px;
+  margin-bottom: 10px; overflow: hidden;
+  background: var(--bg);
+}
+.cierre-head {
+  padding: 12px 16px;
+  display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg2);
+}
+.cierre-num {
+  font-family: Impact, 'Arial Black', 'Arial Bold', Arial, sans-serif; letter-spacing: 0.04em; font-size: 28px;
+  color: var(--orange); line-height: 0.9; flex-shrink: 0;
+}
+.cierre-meta {}
+.cierre-tema-tag { font-family: 'Courier New', Courier, monospace; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+.cierre-accion { font-size: 12px; font-weight: 500; color: var(--dark); }
+.cierre-body { padding: 14px 16px; }
+.cierre-texto { font-size: 14px; color: var(--dark); line-height: 1.75; font-weight: 300; }
+.cierre-texto em { color: var(--orange); font-style: italic; }
+.cierre-texto b { font-weight: 500; }
+.cierre-nota { margin-top: 10px; font-size: 11px; color: var(--muted); font-style: italic; line-height: 1.5; border-left: 2px solid var(--border); padding-left: 8px; }
+
+/* COMBO BAR */
+.combo-bar {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  max-width: 480px; margin: 0 auto;
+  background: var(--dark); border-top: 2px solid var(--orange);
+  padding: 14px 20px; display: none;
+  flex-direction: column; gap: 6px; z-index: 200;
+}
+.combo-bar.visible { display: flex; }
+.combo-label { font-family: 'Courier New', Courier, monospace; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.4); }
+.combo-text { font-size: 13px; color: #fff; line-height: 1.55; font-weight: 300; }
+.combo-text b { color: var(--orange); font-weight: 500; }
+.combo-text em { color: rgba(255,255,255,0.6); font-style: italic; font-size: 11px; }
+.combo-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+.combo-clear { font-family: 'Courier New', Courier, monospace; font-size: 10px; color: rgba(255,255,255,0.35); cursor: pointer; }
+.combo-hint { font-family: 'Courier New', Courier, monospace; font-size: 9px; color: var(--orange); letter-spacing: 0.08em; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="tb-handle">@davidrubiomkt</div>
+    <div class="tb-title">Banco de <span>Contenido</span></div>
+  </div>
+  <div class="tb-badge">Diario · v2</div>
+</div>
+
+<div class="hero">
+  <div class="hero-label">Para grabar todos los días</div>
+  <div class="hero-headline">Apertura +<br><span>Tema</span> +<br>Cierre.</div>
+  <div class="hero-sub">
+    Cada día eliges una apertura, la conectas con lo que viviste y cierras con la acción correcta. <b>El guion completo aparece abajo listo para grabar.</b>
+  </div>
+</div>
+
+<div class="how">
+  <div class="how-icon">⚡</div>
+  <div class="how-text">
+    <b>Cómo usar:</b> Pestaña "Aperturas" para armar el video. Pestaña "Cierres" para consultar los 6 cierres rotativos y elegir el de hoy antes de grabar.
+  </div>
+</div>
+
+<div class="tabs-wrap">
+  <div class="main-tabs">
+    <div class="main-tab active" onclick="showMain('aperturas', this)">Aperturas + Temas</div>
+    <div class="main-tab" onclick="showMain('cierres', this)">Cierres Rotativos</div>
+  </div>
+  <div class="filter-bar" id="filter-bar">
+    <div class="filter-btn active" onclick="filtrar('todos', this)">Todos</div>
+    <div class="filter-btn" onclick="filtrar('rutina', this)">Rutina</div>
+    <div class="filter-btn" onclick="filtrar('ia', this)">IA</div>
+    <div class="filter-btn" onclick="filtrar('dcd', this)">Cognición</div>
+    <div class="filter-btn" onclick="filtrar('caso', this)">Casos</div>
+    <div class="filter-btn" onclick="filtrar('fallo', this)">Fallos</div>
+    <div class="filter-btn" onclick="filtrar('libro', this)">Libro</div>
+  </div>
+</div>
+
+<!-- ══════ PANEL APERTURAS ══════ -->
+<div class="panel visible" id="panel-aperturas">
+<div class="section-label">Elige la apertura de hoy</div>
+
+<!-- AP 01 -->
+<div class="ap-card" data-temas="rutina dcd ia fallo" onclick="toggleAp(this)">
+  <div class="ap-header">
+    <div class="ap-num">01</div>
+    <div class="ap-meta">
+      <div class="ap-tag">Identidad + Acción</div>
+      <div class="ap-text">"Trabajo con IA, construyo sistemas y tengo una rutina diseñada para que la tecnología no me controle a mí."</div>
+    </div>
+    <div class="ap-arrow">↓</div>
+  </div>
+  <div class="continuaciones">
+    <div class="cont-label">Elige cómo continúa hoy</div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Trabajo con IA, construyo sistemas y tengo una rutina diseñada para que la tecnología no me controle a mí.', 'Y esto es lo que hago antes de pegarme al computador más de 8 horas seguidas. [Mostrar cuaderno y libro] 20 minutos de lectura sin celular, una idea escrita a mano — y después sí, la IA entra a trabajar conmigo. Ese orden no es capricho: es lo único que garantiza que yo dirijo la herramienta y no al revés.', 'seguir')">
+      <div class="cont-top">
+        <div class="cont-tema tema-rutina">Rutina</div>
+        <div class="cont-titulo">El ritual antes de las 8 horas de pantalla</div>
+      </div>
+      <div class="cont-guion">...Y esto es lo que hago antes de pegarme al computador más de 8 horas seguidas. [Mostrar cuaderno y libro] 20 minutos de lectura sin celular, una idea escrita a mano — y después sí, la IA entra a trabajar conmigo. <em>Ese orden no es capricho:</em> <b>es lo único que garantiza que yo dirijo la herramienta y no al revés.</b></div>
+      <div class="cont-cierre">→ Cierre: seguir <span>/ guardar</span></div>
+    </div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Trabajo con IA, construyo sistemas y tengo una rutina diseñada para que la tecnología no me controle a mí.', 'Hoy la rompí. Abrí el celular antes de levantarme — exactamente lo que destruye la mejor ventana cognitiva del día. El sistema no falló. Yo fallé el sistema. Y esa diferencia importa: la arquitectura sigue siendo correcta. Lo que se reentrena es la ejecución.', 'comentar')">
+      <div class="cont-top">
+        <div class="cont-tema tema-fallo">Fallo</div>
+        <div class="cont-titulo">Cuando la rutina cae</div>
+      </div>
+      <div class="cont-guion">...Hoy la rompí. Abrí el celular antes de levantarme — exactamente lo que destruye la mejor ventana cognitiva del día. <b>El sistema no falló. Yo fallé el sistema.</b> Y esa diferencia importa: la arquitectura sigue siendo correcta. <em>Lo que se reentrena es la ejecución.</em></div>
+      <div class="cont-cierre">→ Cierre: comentar <span>/ seguir</span></div>
+    </div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Trabajo con IA, construyo sistemas y tengo una rutina diseñada para que la tecnología no me controle a mí.', 'Esto es lo que nadie te cuenta sobre trabajar con IA todo el día. El cerebro se adapta al estímulo fácil. Si no le pones resistencia, empieza a evitar el esfuerzo cognitivo — y cuando eso pasa, la IA deja de ser una herramienta y se convierte en una muleta. La rutina existe para que eso no ocurra.', 'seguir')">
+      <div class="cont-top">
+        <div class="cont-tema tema-dcd">Cognición</div>
+        <div class="cont-titulo">Lo que nadie cuenta sobre la IA todo el día</div>
+      </div>
+      <div class="cont-guion">...Esto es lo que nadie te cuenta sobre trabajar con IA todo el día. El cerebro se adapta al estímulo fácil. Si no le pones resistencia, <em>empieza a evitar el esfuerzo cognitivo</em> — y cuando eso pasa, la IA deja de ser una herramienta y se convierte en una muleta. <b>La rutina existe para que eso no ocurra.</b></div>
+      <div class="cont-cierre">→ Cierre: seguir <span>/ guardar</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- AP 02 -->
+<div class="ap-card" data-temas="ia dcd libro fallo" onclick="toggleAp(this)">
+  <div class="ap-header">
+    <div class="ap-num">02</div>
+    <div class="ap-meta">
+      <div class="ap-tag">Identidad + Contradicción</div>
+      <div class="ap-text">"Trabajo con IA, construyo sistemas para negocios y llevo semanas hablando de recuperar la capacidad cognitiva."</div>
+    </div>
+    <div class="ap-arrow">↓</div>
+  </div>
+  <div class="continuaciones">
+    <div class="cont-label">Elige cómo continúa hoy</div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Trabajo con IA, construyo sistemas para negocios y llevo semanas hablando de recuperar la capacidad cognitiva.', 'Y estos son mis 3 movimientos para reentrenar el cerebro si trabajas con IA todo el día. Uno: nunca le pidas que decida por ti — pídele que presente los argumentos, la decisión es tuya. Dos: cuando la IA resuma algo importante, escribe tus conclusiones a mano después — ese paso es donde se forma el criterio. Tres: bloquea tiempo donde el único cerebro en la habitación sea el tuyo. Sin IA, sin celular. Así se mantiene el 50/50.', 'seguir')">
+      <div class="cont-top">
+        <div class="cont-tema tema-ia">IA</div>
+        <div class="cont-titulo">3 movimientos para reentrenar el cerebro con IA</div>
+      </div>
+      <div class="cont-guion">...Y estos son mis 3 movimientos para reentrenar el cerebro si trabajas con IA todo el día. <b>Uno:</b> nunca le pidas que decida — pídele que presente los argumentos, la decisión es tuya. <b>Dos:</b> cuando la IA resuma algo importante, escribe tus conclusiones a mano — <em>ese paso es donde se forma el criterio.</em> <b>Tres:</b> bloquea tiempo donde el único cerebro en la habitación sea el tuyo.</div>
+      <div class="cont-cierre">→ Cierre: seguir <span>/ guardar</span></div>
+    </div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Trabajo con IA, construyo sistemas para negocios y llevo semanas hablando de recuperar la capacidad cognitiva.', 'Hoy encontré la contradicción más incómoda de mi semana. Estaba usando la IA para que generara una decisión que era mía — exactamente lo que digo que no se debe hacer. Lo detecté, lo paré. Y esa capacidad de detectarlo en tiempo real es el músculo que hay que entrenar. Porque si no lo notas, el deterioro ya empezó.', 'comentar')">
+      <div class="cont-top">
+        <div class="cont-tema tema-fallo">Fallo</div>
+        <div class="cont-titulo">La contradicción más incómoda de la semana</div>
+      </div>
+      <div class="cont-guion">...Hoy encontré la contradicción más incómoda de mi semana. <em>Estaba usando la IA para que generara una decisión que era mía</em> — exactamente lo que digo que no se debe hacer. Lo detecté, lo paré. <b>Y esa capacidad de detectarlo en tiempo real es el músculo que hay que entrenar.</b> Porque si no lo notas, el deterioro ya empezó.</div>
+      <div class="cont-cierre">→ Cierre: comentar <span>/ seguir</span></div>
+    </div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Trabajo con IA, construyo sistemas para negocios y llevo semanas hablando de recuperar la capacidad cognitiva.', 'Y esto es lo que me está enseñando Cal Newport que todavía no he terminado de aplicar. [Mostrar el libro] Su tesis es clara: no puedes construir profundidad desde la dispersión. Querer hacer demasiadas cosas a la vez destruye exactamente la capacidad cognitiva que digo defender. Lo leí, lo entendí, y sigo disperso. Esa contradicción es el proceso — y la estoy documentando en tiempo real.', 'seguir')">
+      <div class="cont-top">
+        <div class="cont-tema tema-libro">Libro</div>
+        <div class="cont-titulo">Newport y la contradicción que vivo</div>
+      </div>
+      <div class="cont-guion">...Y esto es lo que me está enseñando Cal Newport que todavía no he terminado de aplicar. [Mostrar el libro] Su tesis es clara: <em>no puedes construir profundidad desde la dispersión.</em> Querer hacer demasiadas cosas a la vez destruye exactamente la capacidad cognitiva que digo defender. <b>Lo leí, lo entendí, y sigo disperso. Esa contradicción es el proceso — y la estoy documentando en tiempo real.</b></div>
+      <div class="cont-cierre">→ Cierre: seguir <span>/ guardar</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- AP 03 -->
+<div class="ap-card" data-temas="ia caso dcd" onclick="toggleAp(this)">
+  <div class="ap-header">
+    <div class="ap-num">03</div>
+    <div class="ap-meta">
+      <div class="ap-tag">Identidad + Resultado</div>
+      <div class="ap-text">"Trabajo con IA todos los días. La uso para construir sistemas, escalar negocios y optimizar estrategias."</div>
+    </div>
+    <div class="ap-arrow">↓</div>
+  </div>
+  <div class="continuaciones">
+    <div class="cont-label">Elige cómo continúa hoy</div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Trabajo con IA todos los días. La uso para construir sistemas, escalar negocios y optimizar estrategias.', 'Pero hay una regla que nunca rompo: yo dirijo, la IA ejecuta. El que invierte ese orden — el que deja que la máquina pilotee — está acelerando el deterioro cognitivo del que nadie habla en este medio. 50% máquina, 50% cerebro. Ninguno funciona solo. La máquina sin criterio es ruido. El criterio sin la máquina es lento. Juntos es ventaja real.', 'seguir')">
+      <div class="cont-top">
+        <div class="cont-tema tema-ia">IA</div>
+        <div class="cont-titulo">La regla que nunca rompo</div>
+      </div>
+      <div class="cont-guion">...Pero hay una regla que nunca rompo: <b>yo dirijo, la IA ejecuta.</b> El que invierte ese orden está acelerando el deterioro cognitivo del que nadie habla en este medio. <em>50% máquina, 50% cerebro. Ninguno funciona solo.</em> La máquina sin criterio es ruido. El criterio sin la máquina es lento. Juntos es ventaja real.</div>
+      <div class="cont-cierre">→ Cierre: seguir <span>/ guardar</span></div>
+    </div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Trabajo con IA todos los días. La uso para construir sistemas, escalar negocios y optimizar estrategias.', 'Y hoy tuve un resultado que demuestra por qué el criterio humano sigue siendo lo más valioso. [Describir el caso concreto sin nombres] La IA procesó en segundos lo que hubiera tardado horas. Pero la decisión de qué hacer con esa información — qué significaba para ese negocio específico — esa fue mía. Eso no se automatiza. Eso se entrena.', 'caso')">
+      <div class="cont-top">
+        <div class="cont-tema tema-caso">Caso real</div>
+        <div class="cont-titulo">El resultado que demuestra el 50/50</div>
+      </div>
+      <div class="cont-guion">...Y hoy tuve un resultado que demuestra por qué el criterio humano sigue siendo lo más valioso. [Describir el caso concreto] <em>La IA procesó en segundos lo que hubiera tardado horas.</em> Pero la decisión de qué hacer con esa información — qué significaba para ese negocio específico — <b>esa fue mía. Eso no se automatiza. Eso se entrena.</b></div>
+      <div class="cont-cierre">→ Cierre: caso <span>/ seguir</span></div>
+    </div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Trabajo con IA todos los días. La uso para construir sistemas, escalar negocios y optimizar estrategias.', 'Y esto es lo que hago cuando siento que la máquina me empieza a llevar a mí. Cierro todo. 25 minutos sin IA, sin celular, solo el cuaderno y el problema. Ese reset me devuelve el criterio que necesito para volver a dirigir. Sin ese bloque, el 50/50 se rompe — y cuando el 50/50 se rompe, deja de ser una herramienta y pasa a ser una dependencia.', 'seguir')">
+      <div class="cont-top">
+        <div class="cont-tema tema-dcd">Cognición</div>
+        <div class="cont-titulo">Cuando la máquina empieza a llevarte</div>
+      </div>
+      <div class="cont-guion">...Y esto es lo que hago cuando siento que <em>la máquina empieza a llevarme a mí.</em> Cierro todo. 25 minutos sin IA, sin celular, solo el cuaderno y el problema. Ese reset me devuelve el criterio. <b>Sin ese bloque, el 50/50 se rompe — y cuando se rompe, la IA deja de ser una herramienta y pasa a ser una dependencia.</b></div>
+      <div class="cont-cierre">→ Cierre: seguir <span>/ guardar</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- AP 04 -->
+<div class="ap-card" data-temas="dcd ia fallo" onclick="toggleAp(this)">
+  <div class="ap-header">
+    <div class="ap-num">04</div>
+    <div class="ap-meta">
+      <div class="ap-tag">Identidad + Diagnóstico</div>
+      <div class="ap-text">"Llevo años construyendo negocios con IA. Y hay algo que nadie en este medio quiere admitir."</div>
+    </div>
+    <div class="ap-arrow">↓</div>
+  </div>
+  <div class="continuaciones">
+    <div class="cont-label">Elige cómo continúa hoy</div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Llevo años construyendo negocios con IA. Y hay algo que nadie en este medio quiere admitir.', 'La IA te puede hacer más flojo si no sabes usarla. No es la herramienta — es cómo la usas. Si se la usas para no pensar, estás atrofiando el único recurso que ningún modelo puede reemplazar: tu criterio. Y el criterio no se recupera fácil una vez que el cerebro aprende a evitar el esfuerzo.', 'seguir')">
+      <div class="cont-top">
+        <div class="cont-tema tema-dcd">Cognición</div>
+        <div class="cont-titulo">La IA te puede hacer más flojo</div>
+      </div>
+      <div class="cont-guion">...La IA te puede hacer más flojo si no sabes usarla. No es la herramienta — es cómo la usas. <em>Si la usas para no pensar, estás atrofiando el único recurso que ningún modelo puede reemplazar:</em> <b>tu criterio.</b> Y el criterio no se recupera fácil una vez que el cerebro aprende a evitar el esfuerzo.</div>
+      <div class="cont-cierre">→ Cierre: seguir <span>/ guardar</span></div>
+    </div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Llevo años construyendo negocios con IA. Y hay algo que nadie en este medio quiere admitir.', 'El mayor error no es no saber usar la IA. Es usarla sin saber qué quieres. La herramienta amplifica lo que le das. Si le das claridad, amplifica claridad. Si le das confusión, amplifica confusión más rápido. El problema nunca fue la máquina — fue la falta de criterio detrás de quien la opera.', 'comentar')">
+      <div class="cont-top">
+        <div class="cont-tema tema-ia">IA</div>
+        <div class="cont-titulo">El error más común con la IA</div>
+      </div>
+      <div class="cont-guion">...El mayor error no es no saber usar la IA. <em>Es usarla sin saber qué quieres.</em> La herramienta amplifica lo que le das. Si le das claridad, amplifica claridad. Si le das confusión, amplifica confusión más rápido. <b>El problema nunca fue la máquina — fue la falta de criterio detrás de quien la opera.</b></div>
+      <div class="cont-cierre">→ Cierre: comentar <span>/ seguir</span></div>
+    </div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Llevo años construyendo negocios con IA. Y hay algo que nadie en este medio quiere admitir.', 'Hoy cometí exactamente el error del que más hablo. Dejé que la IA tomara una decisión estratégica que era mía. El resultado fue técnicamente correcto y estratégicamente malo — y esa diferencia solo la detecta quien entiende el negocio por dentro. Hoy mi criterio no estaba afilado. Mañana sí.', 'comentar')">
+      <div class="cont-top">
+        <div class="cont-tema tema-fallo">Fallo</div>
+        <div class="cont-titulo">Cometí el error del que más hablo</div>
+      </div>
+      <div class="cont-guion">...Hoy cometí exactamente el error del que más hablo. Dejé que la IA tomara una decisión estratégica que era mía. <em>El resultado fue técnicamente correcto y estratégicamente malo</em> — y esa diferencia solo la detecta quien entiende el negocio por dentro. <b>Hoy mi criterio no estaba afilado. Mañana sí.</b></div>
+      <div class="cont-cierre">→ Cierre: comentar <span>/ seguir</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- AP 05 -->
+<div class="ap-card" data-temas="libro ia rutina dcd" onclick="toggleAp(this)">
+  <div class="ap-header">
+    <div class="ap-num">05</div>
+    <div class="ap-meta">
+      <div class="ap-tag">Identidad + Proceso</div>
+      <div class="ap-text">"Construyo sistemas con IA y estoy leyendo el libro que me está cambiando la forma de trabajar."</div>
+    </div>
+    <div class="ap-arrow">↓</div>
+  </div>
+  <div class="continuaciones">
+    <div class="cont-label">Elige cómo continúa hoy</div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Construyo sistemas con IA y estoy leyendo el libro que me está cambiando la forma de trabajar.', 'Hoy leí algo que me golpeó directo — y todavía no lo estoy aplicando. [Mostrar el libro] Cal Newport dice que no puedes construir profundidad desde la dispersión. Yo llevo semanas queriendo hacer demasiadas cosas a la vez — y ese es exactamente el hábito que destruye la capacidad cognitiva que digo defender. Lo sé, lo predico, y aún lo hago. Eso también es el proceso.', 'seguir')">
+      <div class="cont-top">
+        <div class="cont-tema tema-libro">Libro</div>
+        <div class="cont-titulo">Lo que leí hoy y aún no aplico</div>
+      </div>
+      <div class="cont-guion">...Hoy leí algo que me golpeó directo — y todavía no lo estoy aplicando. [Mostrar el libro] Cal Newport dice que <em>no puedes construir profundidad desde la dispersión.</em> Yo llevo semanas queriendo hacer demasiadas cosas a la vez — y ese es exactamente el hábito que destruye la capacidad cognitiva que digo defender. <b>Lo sé, lo predico, y aún lo hago. Eso también es el proceso.</b></div>
+      <div class="cont-cierre">→ Cierre: seguir <span>/ guardar</span></div>
+    </div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Construyo sistemas con IA y estoy leyendo el libro que me está cambiando la forma de trabajar.', 'Y la tesis de este libro destruye la forma en que la mayoría usa la IA. Newport argumenta que la capacidad de concentración profunda es el recurso más valioso en la economía actual — y es exactamente lo que el scroll y la IA mal usada se están llevando. Velocidad sin foco no es productividad. Es ruido organizado.', 'guardar')">
+      <div class="cont-top">
+        <div class="cont-tema tema-ia">IA</div>
+        <div class="cont-titulo">Newport vs. la forma en que usas la IA</div>
+      </div>
+      <div class="cont-guion">...Y la tesis de este libro destruye la forma en que la mayoría usa la IA. Newport argumenta que <em>la capacidad de concentración profunda es el recurso más valioso en la economía actual</em> — y es exactamente lo que el scroll y la IA mal usada se están llevando. <b>Velocidad sin foco no es productividad. Es ruido organizado.</b></div>
+      <div class="cont-cierre">→ Cierre: guardar <span>/ seguir</span></div>
+    </div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Construyo sistemas con IA y estoy leyendo el libro que me está cambiando la forma de trabajar.', 'Hoy apliqué lo que leí ayer. [Mostrar cuaderno con la idea anotada] Bloqueé 25 minutos sin IA, sin celular — solo el problema y yo. El resultado fue mejor que cualquier cosa que hubiera generado con la máquina sola. Eso es el 50/50 funcionando: primero el cerebro, después la máquina amplifica.', 'seguir')">
+      <div class="cont-top">
+        <div class="cont-tema tema-rutina">Rutina</div>
+        <div class="cont-titulo">Aplicar lo que lees — en tiempo real</div>
+      </div>
+      <div class="cont-guion">...Hoy apliqué lo que leí ayer. [Mostrar cuaderno con la idea anotada] Bloqueé 25 minutos sin IA, sin celular — solo el problema y yo. <em>El resultado fue mejor que cualquier cosa que hubiera generado con la máquina sola.</em> <b>Eso es el 50/50 funcionando: primero el cerebro, después la máquina amplifica.</b></div>
+      <div class="cont-cierre">→ Cierre: seguir <span>/ guardar</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- AP 06 -->
+<div class="ap-card" data-temas="caso ia fallo" onclick="toggleAp(this)">
+  <div class="ap-header">
+    <div class="ap-num">06</div>
+    <div class="ap-meta">
+      <div class="ap-tag">Identidad + Trabajo real</div>
+      <div class="ap-text">"Soy el encargado del marketing digital y construcción de agentes IA en una agencia. Y hoy pasó algo que resume todo lo que enseño."</div>
+    </div>
+    <div class="ap-arrow">↓</div>
+  </div>
+  <div class="continuaciones">
+    <div class="cont-label">Elige cómo continúa hoy</div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Soy el encargado del marketing digital y construcción de agentes IA en una agencia. Y hoy pasó algo que resume todo lo que enseño.', 'Un cliente quería automatizar una decisión que no debía ser automatizada. La IA puede hacer el proceso — no puede hacer el criterio. Hay decisiones que si las automatizas, pierdes exactamente lo que diferencia ese negocio de los demás. Eso es lo que le expliqué hoy. Y es lo que me diferencia a mí: no vendo automatización a ciegas, vendo sistemas con criterio.', 'caso')">
+      <div class="cont-top">
+        <div class="cont-tema tema-caso">Caso real</div>
+        <div class="cont-titulo">Lo que no se debe automatizar</div>
+      </div>
+      <div class="cont-guion">...Un cliente quería automatizar una decisión que no debía ser automatizada. <em>La IA puede hacer el proceso — no puede hacer el criterio.</em> Hay decisiones que si las automatizas, pierdes exactamente lo que diferencia ese negocio. Eso es lo que le expliqué hoy. <b>No vendo automatización a ciegas. Vendo sistemas con criterio.</b></div>
+      <div class="cont-cierre">→ Cierre: caso <span>/ seguir</span></div>
+    </div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Soy el encargado del marketing digital y construcción de agentes IA en una agencia. Y hoy pasó algo que resume todo lo que enseño.', 'Vi a la IA generar una respuesta que parecía perfecta y era un error estratégico. Técnicamente impecable, contextualmente equivocada. Eso no lo detecta el modelo — lo detecta quien entiende el negocio desde adentro. Ese soy yo en la agencia. Y eso tienes que ser tú en tu negocio.', 'seguir')">
+      <div class="cont-top">
+        <div class="cont-tema tema-ia">IA</div>
+        <div class="cont-titulo">Cuando la IA "tiene razón" pero está mal</div>
+      </div>
+      <div class="cont-guion">...Vi a la IA generar una respuesta que parecía perfecta y era un error estratégico. <em>Técnicamente impecable, contextualmente equivocada.</em> Eso no lo detecta el modelo — lo detecta quien entiende el negocio desde adentro. <b>Ese soy yo en la agencia. Y eso tienes que ser tú en tu negocio.</b></div>
+      <div class="cont-cierre">→ Cierre: seguir <span>/ guardar</span></div>
+    </div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Soy el encargado del marketing digital y construcción de agentes IA en una agencia. Y hoy pasó algo que resume todo lo que enseño.', 'También ayudé al negocio de mi mujer con un sistema que armé con IA — control de inventario y ayudas de contenido. Yo puse la estrategia y el criterio, la IA puso el volumen. Eso no contradice lo que predico sobre la capacidad cognitiva — es la demostración más real del 50/50 que existe. El trabajo intelectual fue mío. La ejecución fue de la máquina.', 'caso')">
+      <div class="cont-top">
+        <div class="cont-tema tema-caso">Caso real</div>
+        <div class="cont-titulo">El 50/50 en el negocio familiar</div>
+      </div>
+      <div class="cont-guion">...También ayudé al negocio de mi mujer con un sistema que armé con IA. Yo puse la estrategia y el criterio, la IA puso el volumen. <em>Eso no contradice lo que predico sobre la capacidad cognitiva</em> — <b>es la demostración más real del 50/50 que existe. El trabajo intelectual fue mío. La ejecución fue de la máquina.</b></div>
+      <div class="cont-cierre">→ Cierre: caso <span>/ seguir</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- AP 07 -->
+<div class="ap-card" data-temas="dcd ia rutina" onclick="toggleAp(this)">
+  <div class="ap-header">
+    <div class="ap-num">07</div>
+    <div class="ap-meta">
+      <div class="ap-tag">Identidad + Observación</div>
+      <div class="ap-text">"Trabajo con IA y cada día encuentro algo que me confirma por qué el cerebro humano no se puede reemplazar."</div>
+    </div>
+    <div class="ap-arrow">↓</div>
+  </div>
+  <div class="continuaciones">
+    <div class="cont-label">Elige cómo continúa hoy</div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Trabajo con IA y cada día encuentro algo que me confirma por qué el cerebro humano no se puede reemplazar.', 'Hoy fue esto. [Describir la observación concreta del día] La IA lo procesó. Yo lo entendí. Esa diferencia — entre procesar y entender — define quién construye el negocio y quién solo opera la herramienta. Operar una herramienta no te hace irreemplazable. Entender el contexto detrás sí.', 'seguir')">
+      <div class="cont-top">
+        <div class="cont-tema tema-dcd">Cognición</div>
+        <div class="cont-titulo">Procesar vs. entender — la diferencia real</div>
+      </div>
+      <div class="cont-guion">...Hoy fue esto. [Describir la observación concreta] <em>La IA lo procesó. Yo lo entendí.</em> Esa diferencia — entre procesar y entender — define quién construye el negocio y quién solo opera la herramienta. <b>Operar una herramienta no te hace irreemplazable. Entender el contexto detrás sí.</b></div>
+      <div class="cont-cierre">→ Cierre: seguir <span>/ comentar</span></div>
+    </div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Trabajo con IA y cada día encuentro algo que me confirma por qué el cerebro humano no se puede reemplazar.', 'No te van a reemplazar los robots. Te va a reemplazar alguien que no dejó que le hackearan el cerebro y que sabe usar la IA mejor que tú — los dos juntos. Por eso trabajo la rutina cognitiva igual que trabajo los sistemas. No son temas separados. Son las dos mitades del mismo negocio.', 'seguir')">
+      <div class="cont-top">
+        <div class="cont-tema tema-ia">IA</div>
+        <div class="cont-titulo">Quién te va a reemplazar en realidad</div>
+      </div>
+      <div class="cont-guion">...<b>No te van a reemplazar los robots.</b> Te va a reemplazar alguien que no dejó que le hackearan el cerebro <em>y</em> que sabe usar la IA mejor que tú — los dos juntos. Por eso trabajo la rutina cognitiva igual que trabajo los sistemas. <em>No son temas separados. Son las dos mitades del mismo negocio.</em></div>
+      <div class="cont-cierre">→ Cierre: seguir <span>/ guardar</span></div>
+    </div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Trabajo con IA y cada día encuentro algo que me confirma por qué el cerebro humano no se puede reemplazar.', 'Esta mañana lo viví en mi propio bloque de trabajo. 20 minutos de lectura sin pantalla, una idea escrita a mano. Después sí — la IA entró a ejecutar. El resultado de ese orden versus el orden inverso no tiene comparación. Cuando el cerebro va primero, la IA amplifica claridad. Cuando la IA va primero, amplifica lo que sea que tengas — incluyendo la confusión.', 'seguir')">
+      <div class="cont-top">
+        <div class="cont-tema tema-rutina">Rutina</div>
+        <div class="cont-titulo">El orden que lo cambia todo</div>
+      </div>
+      <div class="cont-guion">...Esta mañana lo viví en mi propio bloque de trabajo. 20 minutos sin pantalla, una idea a mano. Después sí — la IA entró a ejecutar. <em>Cuando el cerebro va primero, la IA amplifica claridad.</em> <b>Cuando la IA va primero, amplifica lo que sea que tengas — incluyendo la confusión.</b></div>
+      <div class="cont-cierre">→ Cierre: seguir <span>/ guardar</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- AP 08 -->
+<div class="ap-card" data-temas="fallo rutina dcd" onclick="toggleAp(this)">
+  <div class="ap-header">
+    <div class="ap-num">08</div>
+    <div class="ap-meta">
+      <div class="ap-tag">Identidad + Honestidad</div>
+      <div class="ap-text">"Construyo sistemas, trabajo con IA y predico disciplina. Hoy quiero ser honesto sobre algo."</div>
+    </div>
+    <div class="ap-arrow">↓</div>
+  </div>
+  <div class="continuaciones">
+    <div class="cont-label">Elige cómo continúa hoy</div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Construyo sistemas, trabajo con IA y predico disciplina. Hoy quiero ser honesto sobre algo.', 'Predico y no siempre aplico. Y eso no me hace hipócrita — me convierte en el contenido más honesto de este nicho. Ningún gurú del mercado hispanohablante dice esto en voz alta. Yo sí. Porque la contradicción documentada en tiempo real vale más que la perfección fabricada para redes.', 'seguir')">
+      <div class="cont-top">
+        <div class="cont-tema tema-fallo">Fallo</div>
+        <div class="cont-titulo">Predico y no siempre aplico</div>
+      </div>
+      <div class="cont-guion">...Predico y no siempre aplico. Y eso no me hace hipócrita — <em>me convierte en el contenido más honesto de este nicho.</em> Ningún gurú del mercado hispanohablante dice esto en voz alta. Yo sí. <b>Porque la contradicción documentada en tiempo real vale más que la perfección fabricada para redes.</b></div>
+      <div class="cont-cierre">→ Cierre: seguir <span>/ comentar</span></div>
+    </div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Construyo sistemas, trabajo con IA y predico disciplina. Hoy quiero ser honesto sobre algo.', 'Hay días en que la dispersión gana. Demasiadas cosas al mismo tiempo, ninguna bien hecha. Eso es exactamente lo que Cal Newport llama modo superficial — y lo que destruye la capacidad cognitiva que digo defender. Lo detecté a las 3 de la tarde. Mañana arranco diferente. Sin motivación — con arquitectura.', 'comentar')">
+      <div class="cont-top">
+        <div class="cont-tema tema-dcd">Cognición</div>
+        <div class="cont-titulo">Cuando la dispersión gana</div>
+      </div>
+      <div class="cont-guion">...Hay días en que la dispersión gana. Demasiadas cosas al mismo tiempo, ninguna bien hecha. <em>Eso es exactamente lo que Newport llama modo superficial</em> — y lo que destruye la capacidad cognitiva que digo defender. Lo detecté a las 3 de la tarde. <b>Mañana arranco diferente. Sin motivación — con arquitectura.</b></div>
+      <div class="cont-cierre">→ Cierre: comentar <span>/ seguir</span></div>
+    </div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Construyo sistemas, trabajo con IA y predico disciplina. Hoy quiero ser honesto sobre algo.', 'La rutina que diseñé es correcta. Aplicarla todos los días es el trabajo real. No la motivación, no el estado de ánimo — la arquitectura que funciona incluso cuando todo lo demás falla. Hoy la arquitectura me sostuvo cuando yo solo no hubiera podido. Eso es lo que diferencia un sistema de una intención.', 'guardar')">
+      <div class="cont-top">
+        <div class="cont-tema tema-rutina">Rutina</div>
+        <div class="cont-titulo">La diferencia entre un sistema y una intención</div>
+      </div>
+      <div class="cont-guion">...La rutina que diseñé es correcta. Aplicarla todos los días es el trabajo real. <em>No la motivación, no el estado de ánimo</em> — la arquitectura que funciona incluso cuando todo lo demás falla. <b>Hoy la arquitectura me sostuvo cuando yo solo no hubiera podido. Eso es lo que diferencia un sistema de una intención.</b></div>
+      <div class="cont-cierre">→ Cierre: guardar <span>/ seguir</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- AP 09 -->
+<div class="ap-card" data-temas="ia dcd rutina" onclick="toggleAp(this)">
+  <div class="ap-header">
+    <div class="ap-num">09</div>
+    <div class="ap-meta">
+      <div class="ap-tag">Identidad + Pregunta</div>
+      <div class="ap-text">"Trabajo con IA y construyo sistemas. Hay una pregunta que me hago todos los días antes de abrir el computador."</div>
+    </div>
+    <div class="ap-arrow">↓</div>
+  </div>
+  <div class="continuaciones">
+    <div class="cont-label">Elige cómo continúa hoy</div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Trabajo con IA y construyo sistemas. Hay una pregunta que me hago todos los días antes de abrir el computador.', '¿Hoy voy a usar la IA o la IA me va a usar a mí? No es poética — es la diferencia entre construir con criterio y operar en piloto automático. Si no te haces esa pregunta antes de empezar, ya tienes la respuesta. Y la mayoría no le gusta reconocerla.', 'comentar')">
+      <div class="cont-top">
+        <div class="cont-tema tema-ia">IA</div>
+        <div class="cont-titulo">La pregunta que lo define todo</div>
+      </div>
+      <div class="cont-guion">...¿Hoy voy a usar la IA o <em>la IA me va a usar a mí?</em> No es poética — es la diferencia entre construir con criterio y operar en piloto automático. <b>Si no te haces esa pregunta antes de empezar, ya tienes la respuesta.</b> Y a la mayoría no le gusta reconocerla.</div>
+      <div class="cont-cierre">→ Cierre: comentar <span>/ seguir</span></div>
+    </div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Trabajo con IA y construyo sistemas. Hay una pregunta que me hago todos los días antes de abrir el computador.', '¿Qué voy a crear hoy que no existía ayer? No qué voy a consumir — qué voy a crear. Esa distinción define qué tipo de persona eres en la economía digital. El que crea con criterio dirige el juego. El que solo consume — aunque use IA — sigue siendo espectador.', 'seguir')">
+      <div class="cont-top">
+        <div class="cont-tema tema-rutina">Rutina</div>
+        <div class="cont-titulo">Crear vs. consumir — la pregunta diaria</div>
+      </div>
+      <div class="cont-guion">...¿Qué voy a crear hoy que no existía ayer? No qué voy a consumir — <em>qué voy a crear.</em> Esa distinción define qué tipo de persona eres en la economía digital. <b>El que crea con criterio dirige el juego. El que solo consume — aunque use IA — sigue siendo espectador.</b></div>
+      <div class="cont-cierre">→ Cierre: seguir <span>/ guardar</span></div>
+    </div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Trabajo con IA y construyo sistemas. Hay una pregunta que me hago todos los días antes de abrir el computador.', '¿Mi cerebro está listo para dirigir o necesita calentarse primero? Si abro el celular antes de hacerme esa pregunta, ya perdí. El calentamiento es la lectura, la nota a mano, el silencio. Después de eso — sí — la IA entra a amplificar lo que ya está claro. Sin ese paso, la IA amplifica el caos.', 'seguir')">
+      <div class="cont-top">
+        <div class="cont-tema tema-dcd">Cognición</div>
+        <div class="cont-titulo">¿El cerebro está listo para dirigir?</div>
+      </div>
+      <div class="cont-guion">...¿Mi cerebro está listo para dirigir o necesita calentarse primero? <em>Si abro el celular antes de hacerme esa pregunta, ya perdí.</em> El calentamiento es la lectura, la nota a mano, el silencio. Después de eso — sí — la IA entra a amplificar lo que ya está claro. <b>Sin ese paso, la IA amplifica el caos.</b></div>
+      <div class="cont-cierre">→ Cierre: seguir <span>/ guardar</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- AP 10 -->
+<div class="ap-card" data-temas="dcd ia caso" onclick="toggleAp(this)">
+  <div class="ap-header">
+    <div class="ap-num">10</div>
+    <div class="ap-meta">
+      <div class="ap-tag">Identidad + Visión</div>
+      <div class="ap-text">"Trabajo con IA, construyo sistemas y creo que hay algo que se está perdiendo en silencio en esta era de la inteligencia artificial."</div>
+    </div>
+    <div class="ap-arrow">↓</div>
+  </div>
+  <div class="continuaciones">
+    <div class="cont-label">Elige cómo continúa hoy</div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Trabajo con IA, construyo sistemas y creo que hay algo que se está perdiendo en silencio en esta era de la inteligencia artificial.', 'La capacidad de pensar en profundidad. Y nadie está hablando de eso con honestidad. Todos venden herramientas. Nadie habla del cerebro que las tiene que dirigir. Eso es lo que construyo aquí — no el uso de la IA, sino la soberanía cognitiva para que la herramienta trabaje para ti y no al revés.', 'seguir')">
+      <div class="cont-top">
+        <div class="cont-tema tema-dcd">Cognición</div>
+        <div class="cont-titulo">Lo que nadie está diciendo con honestidad</div>
+      </div>
+      <div class="cont-guion">...La capacidad de pensar en profundidad. Y nadie está hablando de eso con honestidad. <em>Todos venden herramientas. Nadie habla del cerebro que las tiene que dirigir.</em> <b>Eso es lo que construyo aquí — no el uso de la IA, sino la soberanía cognitiva para que la herramienta trabaje para ti y no al revés.</b></div>
+      <div class="cont-cierre">→ Cierre: seguir <span>/ guardar</span></div>
+    </div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Trabajo con IA, construyo sistemas y creo que hay algo que se está perdiendo en silencio en esta era de la inteligencia artificial.', 'El criterio. Y sin criterio, la IA más avanzada del mundo no sirve de nada. Le das basura, te devuelve basura más rápido. Le das claridad, amplifica claridad. El trabajo real no es aprender a usar la herramienta — es desarrollar el criterio que la hace útil. Eso no viene en ningún tutorial.', 'guardar')">
+      <div class="cont-top">
+        <div class="cont-tema tema-ia">IA</div>
+        <div class="cont-titulo">Sin criterio la IA no sirve</div>
+      </div>
+      <div class="cont-guion">...El criterio. Y sin criterio, la IA más avanzada del mundo no sirve de nada. <em>Le das basura, te devuelve basura más rápido.</em> Le das claridad, amplifica claridad. <b>El trabajo real no es aprender a usar la herramienta — es desarrollar el criterio que la hace útil. Eso no viene en ningún tutorial.</b></div>
+      <div class="cont-cierre">→ Cierre: guardar <span>/ seguir</span></div>
+    </div>
+
+    <div class="cont-item" onclick="seleccionar(event, 'Trabajo con IA, construyo sistemas y creo que hay algo que se está perdiendo en silencio en esta era de la inteligencia artificial.', 'El aburrimiento. Suena extraño pero es el estado donde el cerebro genera sus mejores conexiones. ¿Cuándo fue la última vez que te aburriste de verdad — sin celular, sin pantalla, sin estímulo? Si no recuerdas, la ventana cognitiva más valiosa que tienes ya está bloqueada. Y la IA no puede abrirla por ti.', 'comentar')">
+      <div class="cont-top">
+        <div class="cont-tema tema-dcd">Cognición</div>
+        <div class="cont-titulo">El aburrimiento como ventana cognitiva</div>
+      </div>
+      <div class="cont-guion">...El aburrimiento. Suena extraño pero <em>es el estado donde el cerebro genera sus mejores conexiones.</em> ¿Cuándo fue la última vez que te aburriste de verdad — sin celular, sin pantalla? Si no recuerdas, la ventana cognitiva más valiosa que tienes ya está bloqueada. <b>Y la IA no puede abrirla por ti.</b></div>
+      <div class="cont-cierre">→ Cierre: comentar <span>/ seguir</span></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /panel-aperturas -->
+
+<!-- ══════ PANEL CIERRES ══════ -->
+<div class="panel" id="panel-cierres">
+<div class="section-label">6 cierres rotativos — elige el de hoy</div>
+
+<div class="cierre-card">
+  <div class="cierre-head">
+    <div class="cierre-num">C1</div>
+    <div class="cierre-meta">
+      <div class="cierre-tema-tag">Seguir · Para todos los temas</div>
+      <div class="cierre-accion">Acción: seguir para más</div>
+    </div>
+  </div>
+  <div class="cierre-body">
+    <div class="cierre-texto">Si trabajas con IA y quieres reentrenar tu cerebro para trabajar mejor con ella — no menos, <em>mejor</em> — sígueme. Subo esto todos los días.</div>
+    <div class="cierre-nota">El "no menos, mejor" es clave — posiciona la marca sin despreciar la IA. Ideal para videos de cognición y rutina.</div>
+  </div>
+</div>
+
+<div class="cierre-card">
+  <div class="cierre-head">
+    <div class="cierre-num">C2</div>
+    <div class="cierre-meta">
+      <div class="cierre-tema-tag">Guardar · Contenido de valor</div>
+      <div class="cierre-accion">Acción: guardar el video</div>
+    </div>
+  </div>
+  <div class="cierre-body">
+    <div class="cierre-texto">Guarda esto para cuando sientas que la máquina te está llevando a ti. Ahí es cuando más lo necesitas.</div>
+    <div class="cierre-nota">Ideal para videos sobre el 50/50, la regla del criterio y los movimientos para reentrenar el cerebro.</div>
+  </div>
+</div>
+
+<div class="cierre-card">
+  <div class="cierre-head">
+    <div class="cierre-num">C3</div>
+    <div class="cierre-meta">
+      <div class="cierre-tema-tag">Comentar · Genera debate</div>
+      <div class="cierre-accion">Acción: comentar</div>
+    </div>
+  </div>
+  <div class="cierre-body">
+    <div class="cierre-texto">¿Tú usas la IA para pensar menos o para pensar mejor? Te leo abajo — y no hay respuesta correcta, hay respuesta honesta.</div>
+    <div class="cierre-nota">Para videos de fallos y contradicciones. La pregunta sin respuesta correcta elimina la barrera de comentar.</div>
+  </div>
+</div>
+
+<div class="cierre-card">
+  <div class="cierre-head">
+    <div class="cierre-num">C4</div>
+    <div class="cierre-meta">
+      <div class="cierre-tema-tag">Caso real · Servicios sin vender</div>
+      <div class="cierre-accion">Acción: seguir + posicionamiento</div>
+    </div>
+  </div>
+  <div class="cierre-body">
+    <div class="cierre-texto">Si quieres ver cómo construyo estos sistemas en negocios reales, sígueme. No vendo promesas — muestro el proceso.</div>
+    <div class="cierre-nota">Para videos de casos reales y demos. Posiciona los servicios sin hacer pitch directo. El "no vendo promesas" genera confianza.</div>
+  </div>
+</div>
+
+<div class="cierre-card">
+  <div class="cierre-head">
+    <div class="cierre-num">C5</div>
+    <div class="cierre-meta">
+      <div class="cierre-tema-tag">Libro · Audiencia lectora</div>
+      <div class="cierre-accion">Acción: seguir + guardar</div>
+    </div>
+  </div>
+  <div class="cierre-body">
+    <div class="cierre-texto">Estoy leyendo <em>Deep Work</em> de Cal Newport y documentando lo que aplico — y lo que no. Si quieres ver ese proceso en tiempo real, sígueme. Guarda este video para cuando empieces el libro.</div>
+    <div class="cierre-nota">Exclusivo para videos de libro. Genera comunidad alrededor de una lectura compartida — aumenta guardados.</div>
+  </div>
+</div>
+
+<div class="cierre-card">
+  <div class="cierre-head">
+    <div class="cierre-num">C6</div>
+    <div class="cierre-meta">
+      <div class="cierre-tema-tag">Fallo · Honestidad como marca</div>
+      <div class="cierre-accion">Acción: seguir + comentar</div>
+    </div>
+  </div>
+  <div class="cierre-body">
+    <div class="cierre-texto">Mañana arranco de nuevo. Sin motivación — con sistema. Si quieres ver cómo se construye esto desde adentro, con fallos incluidos, sígueme. Aquí no se fabrica perfección.</div>
+    <div class="cierre-nota">Para videos de fallos y honestidad. "Aquí no se fabrica perfección" es la frase que diferencia la marca del constructor de cualquier gurú del mercado.</div>
+  </div>
+</div>
+
+</div><!-- /panel-cierres -->
+
+<!-- COMBO BAR -->
+<div class="combo-bar" id="combo-bar">
+  <div class="combo-label">Tu guion de hoy — apertura + desarrollo</div>
+  <div class="combo-text" id="combo-text"></div>
+  <div class="combo-actions">
+    <div class="combo-clear" onclick="limpiar()">× Limpiar</div>
+    <div class="combo-hint">+ elige cierre en pestaña →</div>
+  </div>
+</div>
+
+<script>
+function showMain(id, tab) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('visible'));
+  document.querySelectorAll('.main-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('visible');
+  tab.classList.add('active');
+  document.getElementById('filter-bar').style.display = id === 'aperturas' ? 'flex' : 'none';
+  limpiar();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleAp(card) {
+  const wasOpen = card.classList.contains('open');
+  document.querySelectorAll('.ap-card.open').forEach(c => c.classList.remove('open'));
+  if (!wasOpen) {
+    card.classList.add('open');
+    setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80);
+  }
+}
+
+function seleccionar(e, apertura, desarrollo, cierre) {
+  e.stopPropagation();
+  document.querySelectorAll('.cont-item.selected').forEach(i => i.classList.remove('selected'));
+  e.currentTarget.classList.add('selected');
+  const bar = document.getElementById('combo-bar');
+  const txt = document.getElementById('combo-text');
+  txt.innerHTML = '<b>' + apertura + '</b> ' + desarrollo;
+  bar.classList.add('visible');
+}
+
+function limpiar() {
+  document.querySelectorAll('.cont-item.selected').forEach(i => i.classList.remove('selected'));
+  document.getElementById('combo-bar').classList.remove('visible');
+}
+
+function filtrar(tema, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.className = 'filter-btn');
+  btn.classList.add(tema === 'todos' ? 'active' : 'active-o');
+  document.querySelectorAll('.ap-card').forEach(card => {
+    card.style.display = tema === 'todos' || (card.dataset.temas || '').includes(tema) ? 'block' : 'none';
+  });
+  document.querySelectorAll('.ap-card.open').forEach(c => c.classList.remove('open'));
+  limpiar();
+}
+</script>
+</body>
+</html>
